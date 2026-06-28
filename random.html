@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sunflower For You</title>
+    <style>
+        /* --- Base & Dark Lavender Reset --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at center, #1b1235 0%, #0d081c 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            color: #e2d9f3;
+        }
+
+        /* --- Animated Star Background --- */
+        .stars {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle var(--duration) infinite ease-in-out;
+            opacity: 0;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0; transform: scale(0.5); }
+            50% { opacity: var(--max-opacity); transform: scale(1.2); }
+        }
+
+        /* --- Glassmorphism UI Container --- */
+        .container {
+            position: relative;
+            z-index: 10;
+            width: 90%;
+            max-width: 460px;
+            min-height: 380px;
+            background: rgba(25, 18, 45, 0.45);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(191, 164, 238, 0.15);
+            border-radius: 24px;
+            padding: 35px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            transition: all 0.5s ease-in-out;
+        }
+
+        /* --- UI Screens & Transitions --- */
+        .screen {
+            width: 100%;
+            display: none;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* --- Typography & Buttons --- */
+        #typewriter {
+            font-size: 1.35rem;
+            line-height: 1.6;
+            min-height: 70px;
+            color: #e8e1f5;
+            text-shadow: 0 0 10px rgba(186, 164, 238, 0.3);
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 3px;
+            background-color: #bfa4ee;
+            margin-left: 3px;
+            animation: blink 0.8s infinite;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #8a63d2 0%, #5a3d96 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 25px;
+            box-shadow: 0 4px 15px rgba(124, 92, 183, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(124, 92, 183, 0.6);
+        }
+
+        .envelope-wrapper {
+            margin: 20px 0;
+            cursor: pointer;
+            animation: pulse 2s infinite;
+            font-size: 4rem;
+            transition: transform 0.3s;
+        }
+
+        .envelope-wrapper:hover {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+
+        .miss-you-text {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, #ffe600, #bfa4ee);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 5px;
+        }
+
+        /* --- The Growing Sunflower Animation Area --- */
+        .sunflower-garden {
+            position: relative;
+            width: 100%;
+            height: 180px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            overflow: hidden;
+        }
+
+        .sunflower {
+            position: absolute;
+            bottom: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Stems growing animation */
+        .stem {
+            width: 5px;
+            background: linear-gradient(to top, #2e5c1e, #478c2c);
+            height: 0; /* Animated via JS */
+            border-radius: 3px;
+            position: relative;
+            transition: height 2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Leaves popping out */
+        .leaf {
+            position: absolute;
+            width: 15px;
+            height: 10px;
+            background: #478c2c;
+            border-radius: 10px 0 10px 0;
+            opacity: 0;
+            transform: scale(0);
+            transition: all 0.5s ease 1.5s;
+        }
+
+        .leaf.left { left: -14px; transform-origin: right bottom; transform: rotate(-30deg); }
+        .leaf.right { right: -14px; border-radius: 0 10px 0 10px; transform-origin: left bottom; transform: rotate(30deg); }
+
+        .sunflower.bloomed .leaf {
+            opacity: 1;
+            transform: scale(1) rotate(0deg);
+        }
+
+        /* Flower head blooming animation */
+        .flower-head {
+            position: absolute;
+            top: -40px;
+            width: 45px;
+            height: 45px;
+            transform: scale(0) rotate(-90deg);
+            opacity: 0;
+            transition: transform 1.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) 1.8s, opacity 1s ease 1.8s;
+        }
+
+        .sunflower.bloomed .flower-head {
+            transform: scale(1) rotate(0deg);
+            opacity: 1;
+        }
+
+        .center {
+            position: absolute;
+            top: 10px; left: 10px;
+            width: 25px; height: 25px;
+            background: #3d220f;
+            border-radius: 50%;
+            z-index: 5;
+            box-shadow: inset 0 0 5px #000;
+        }
+
+        /* Circular Petals layer */
+        .petals {
+            position: absolute;
+            width: 100%; height: 100%;
+            animation: slow-spin 20s linear infinite;
+        }
+
+        @keyframes slow-spin {
+            100% { transform: rotate(360deg); }
+        }
+
+        .petal {
+            position: absolute;
+            background: #ffcc00;
+            border-radius: 50% 50% 0 50%;
+            width: 14px; height: 14px;
+            top: 15px; left: 15px;
+            transform-origin: 8px 8px;
+        }
+
+        /* Arrange petals evenly in a circle */
+        .petal:nth-child(1)  { transform: rotate(0deg) translateY(-14px); }
+        .petal:nth-child(2)  { transform: rotate(45deg) translateY(-14px); }
+        .petal:nth-child(3)  { transform: rotate(90deg) translateY(-14px); }
+        .petal:nth-child(4)  { transform: rotate(135deg) translateY(-14px); }
+        .petal:nth-child(5)  { transform: rotate(180deg) translateY(-14px); }
+        .petal:nth-child(6)  { transform: rotate(225deg) translateY(-14px); }
+        .petal:nth-child(7)  { transform: rotate(270deg) translateY(-14px); }
+        .petal:nth-child(8)  { transform: rotate(315deg) translateY(-14px); }
+
+        /* --- Mobile Responsiveness --- */
+        @media (max-width: 480px) {
+            .container { padding: 25px; min-height: 360px; }
+            #typewriter { font-size: 1.15rem; }
+            .miss-you-text { font-size: 1.6rem; }
+            .sunflower-garden { height: 150px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="stars" id="starsContainer"></div>
+
+    <div class="container" id="mainContainer">
+        
+        <div class="screen active" id="screenIntro">
+            <p><span id="typewriter"></span><span class="cursor">|</span></p>
+            <button class="btn" id="introNextBtn" style="visibility: hidden;">Continue 💜</button>
+        </div>
+
+        <div class="screen" id="screenEnvelope">
+            <div class="envelope-wrapper" id="envelopeBtn">🌻</div>
+            <p style="color: #bfa4ee; font-size: 0.9rem; letter-spacing: 2px; font-weight: 600;">TAP THE SUNFLOWER TO OPEN</p>
+        </div>
+
+        <div class="screen" id="screenLetter">
+            <div class="sunflower-garden" id="garden">
+                </div>
+            <h2 class="miss-you-text">Sunflower for my sunflower 🌻</h2>
+            <p style="color: #eae4f7; font-size: 1.05rem; margin-bottom: 10px;">I miss you more every day.</p>
+            <button class="btn" onclick="resetExperience()">Restart Experience 💜</button>
+        </div>
+
+    </div>
+
+    <script>
+        /* --- 1. Star Background Logic --- */
+        const starsContainer = document.getElementById('starsContainer');
+        const starCount = 85;
+
+        for (let i = 0; i < starCount; i++) {
+            const star = document.createElement('div');
+            star.classList.add('star');
+            star.style.left = `${Math.random() * 100}%`;
+            star.style.top = `${Math.random() * 100}%`;
+            const size = Math.random() * 2 + 1;
+            star.style.width = `${size}px`;
+            star.style.height = `${size}px`;
+            star.style.setProperty('--duration', `${Math.random() * 3 + 2}s`);
+            star.style.setProperty('--max-opacity', `${Math.random() * 0.7 + 0.3}`);
+            starsContainer.appendChild(star);
+        }
+
+        /* --- 2. Typewriter Effect Sequence --- */
+        const introText = "I wanted to make something beautiful to remind you how special you are...";
+        const typewriterSpan = document.getElementById('typewriter');
+        const introNextBtn = document.getElementById('introNextBtn');
+        let charIndex = 0;
+
+        function typeEffect() {
+            if (charIndex < introText.length) {
+                typewriterSpan.textContent += introText.charAt(charIndex);
+                charIndex++;
+                setTimeout(typeEffect, 60);
+            } else {
+                introNextBtn.style.visibility = "visible";
+                introNextBtn.style.opacity = "1";
+            }
+        }
+
+        // Run typewriter on load
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(typeEffect, 500);
+        });
+
+        /* --- 3. Screen Navigation Logic --- */
+        const screenIntro = document.getElementById('screenIntro');
+        const screenEnvelope = document.getElementById('screenEnvelope');
+        const screenLetter = document.getElementById('screenLetter');
+
+        function switchScreen(fromScreen, toScreen) {
+            fromScreen.style.opacity = '0';
+            fromScreen.style.transform = 'translateY(-15px)';
+            setTimeout(() => {
+                fromScreen.style.display = 'none';
+                toScreen.style.display = 'flex';
+                setTimeout(() => {
+                    toScreen.classList.add('active');
+                }, 50);
+            }, 400);
+        }
+
+        document.getElementById('introNextBtn').addEventListener('click', () => {
+            switchScreen(screenIntro, screenEnvelope);
+        });
+
+        document.getElementById('envelopeBtn').addEventListener('click', () => {
+            switchScreen(screenEnvelope, screenLetter);
+            setTimeout(growGarden, 400); // Trigger the blooming sequence!
+        });
+
+        /* --- 4. Dynamic Sunflower Garden Generation --- */
+        const garden = document.getElementById('garden');
+        // Configuration for the 5 sunflowers (positions matching the layout profile from the video)
+        const flowerConfigs = [
+            { left: '15%', height: '90px', delay: '0.1s' },
+            { left: '32%', height: '125px', delay: '0.4s' },
+            { left: '50%', height: '145px', delay: '0.0s' }, // Center tallest
+            { left: '68%', height: '115px', delay: '0.6s' },
+            { left: '85%', height: '85px', delay: '0.3s' }
+        ];
+
+        function growGarden() {
+            garden.innerHTML = ''; // Clear prior plants
+            
+            flowerConfigs.forEach(cfg => {
+                const fl = document.createElement('div');
+                fl.classList.add('sunflower');
+                fl.style.left = cfg.left;
+
+                fl.innerHTML = `
+                    <div class="flower-head">
+                        <div class="center"></div>
+                        <div class="petals">
+                            <div class="petal"></div><div class="petal"></div>
+                            <div class="petal"></div><div class="petal"></div>
+                            <div class="petal"></div><div class="petal"></div>
+                            <div class="petal"></div><div class="petal"></div>
+                        </div>
+                    </div>
+                    <div class="stem">
+                        <div class="leaf left"></div>
+                        <div class="leaf right"></div>
+                    </div>
+                `;
+
+                garden.appendChild(fl);
+
+                // Trigger growth sequence with deliberate staggering delays
+                setTimeout(() => {
+                    const stem = fl.querySelector('.stem');
+                    stem.style.height = cfg.height;
+                    
+                    // Add blooming state class once stem finishes stretching
+                    setTimeout(() => {
+                        fl.classList.add('bloomed');
+                    }, 800);
+                }, parseFloat(cfg.delay) * 1000);
+            });
+        }
+
+        /* --- 5. Reset Handler --- */
+        function resetExperience() {
+            location.reload();
+        }
+    </script>
+</body>
+</html>
